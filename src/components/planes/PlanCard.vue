@@ -16,9 +16,9 @@
       </div>
 
       <!-- Menú de acciones -->
-      <div class="relative">
+      <div class="relative" ref="menuContenedor">
         <button
-          @click="mostrarMenu = !mostrarMenu"
+          @click.stop="mostrarMenu = !mostrarMenu"
           class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <svg class="h-5 w-5 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
@@ -29,8 +29,7 @@
         <!-- Dropdown menu -->
         <div
           v-if="mostrarMenu"
-          v-click-outside="() => mostrarMenu = false"
-          class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border z-10"
+          class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border z-20"
         >
           <button
             @click="$emit('ver', plan); mostrarMenu = false"
@@ -141,7 +140,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import Badge from '@/components/common/Badge.vue'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -160,6 +159,17 @@ defineProps({
 defineEmits(['ver', 'editar', 'eliminar', 'duplicar', 'toggle'])
 
 const mostrarMenu = ref(false)
+const menuContenedor = ref(null)
+
+const cerrarSiEsFuera = (ev) => {
+  if (!mostrarMenu.value) return
+  if (menuContenedor.value && !menuContenedor.value.contains(ev.target)) {
+    mostrarMenu.value = false
+  }
+}
+
+onMounted(() => document.addEventListener('click', cerrarSiEsFuera))
+onBeforeUnmount(() => document.removeEventListener('click', cerrarSiEsFuera))
 
 const formatDate = (date) => {
   if (!date) return 'N/A'
