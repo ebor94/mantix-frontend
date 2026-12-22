@@ -243,7 +243,7 @@ export const usePlanesStore = defineStore('planes', {
       try {
         // ✅ Obtener el usuario autenticado del store de auth
         const authStore = useAuthStore()
-        
+
         // ✅ Verificar que el usuario esté autenticado
         if (!authStore.user?.id) {
           toast.error('Debes iniciar sesión para duplicar un plan')
@@ -259,13 +259,34 @@ export const usePlanesStore = defineStore('planes', {
         const response = await api.post(`/planes-mantenimiento/${id}/duplicar`, datosConUsuario)
         toast.success('Plan duplicado exitosamente')
         await this.fetchPlanes()
-        return response.data.data
+        // El api ya desenvuelve response.data, así que data está en response.data
+        return response?.data?.data || response?.data || response
       } catch (error) {
         console.error('Error al duplicar plan:', error)
         toast.error('Error al duplicar el plan')
         throw error
       } finally {
         this.loading = false
+      }
+    },
+
+    /**
+     * Programa los mantenimientos (MantenimientoProgramado) del plan a lo
+     * largo del año según la periodicidad de cada actividad.
+     */
+    async programarPlan(planId, config = {}) {
+      try {
+        const body = {
+          prioridad: 'media',
+          solo_activas: true,
+          ...config
+        }
+        const response = await api.post(`/programar-mantenimientos/plan/${planId}`, body)
+        return response?.data?.data || response?.data || response
+      } catch (error) {
+        console.error('Error al programar plan:', error)
+        toast.error('No se pudo generar la programación del plan')
+        throw error
       }
     },
 

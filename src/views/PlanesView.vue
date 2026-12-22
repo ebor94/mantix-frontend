@@ -214,16 +214,45 @@ const eliminarPlan = async () => {
 }
 
 const duplicarPlan = async (plan) => {
-  const anioActual = new Date().getFullYear()
-  const datos = {
-    nombre: `${plan.nombre} (Copia)`,
-    anio: anioActual,
-    fecha_inicio: `${anioActual}-01-01`,
-    fecha_fin: `${anioActual}-12-31`
+  // Año destino por defecto: siguiente al del plan original (o el próximo)
+  const anioOrigen = plan.anio || new Date().getFullYear()
+  const anioSugerido = anioOrigen + 1
+  const input = window.prompt(
+    `Duplicar "${plan.nombre}"\n\n¿A qué año?`,
+    String(anioSugerido)
+  )
+  if (!input) return
+  const anioDestino = parseInt(input, 10)
+  if (!anioDestino || anioDestino < 2024 || anioDestino > 2100) {
+    alert('Año inválido')
+    return
   }
-  
+
+  // Si el nombre contiene el año origen, lo reemplazamos por el destino.
+  // Si no lo contiene, agregamos "- <anio>" al final.
+  const nombreNuevo = plan.nombre.includes(String(anioOrigen))
+    ? plan.nombre.replace(new RegExp(String(anioOrigen), 'g'), String(anioDestino))
+    : `${plan.nombre} - ${anioDestino}`
+
+  const datos = {
+    nombre: nombreNuevo,
+    anio: anioDestino,
+    fecha_inicio: `${anioDestino}-01-01`,
+    fecha_fin: `${anioDestino}-12-31`
+  }
+
   try {
-    await planesStore.duplicarPlan(plan.id, datos)
+    const nuevo = await planesStore.duplicarPlan(plan.id, datos)
+    const nuevoId = nuevo?.id
+    if (nuevoId) {
+      const programar = window.confirm(
+        `Plan duplicado. ¿Generar la programación de mantenimientos para ${anioDestino} ahora?\n\n(Esto crea los MNT concretos según la periodicidad de cada actividad.)`
+      )
+      if (programar) {
+        await planesStore.programarPlan(nuevoId)
+        alert(`Programación ${anioDestino} generada ✓`)
+      }
+    }
   } catch (error) {
     // Error ya manejado en el store
   }
