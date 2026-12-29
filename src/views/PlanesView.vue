@@ -88,6 +88,7 @@
           @editar="editarPlan"
           @eliminar="confirmarEliminar"
           @duplicar="duplicarPlan"
+          @reprogramar="reprogramarPlan"
           @toggle="toggleActivo"
           @ver="verDetalle"
         />
@@ -255,6 +256,27 @@ const duplicarPlan = async (plan) => {
     }
   } catch (error) {
     // Error ya manejado en el store
+  }
+}
+
+const reprogramarPlan = async (plan) => {
+  const ok = window.confirm(
+    `¿Reprogramar "${plan.nombre}"?\n\n` +
+    `Esto ELIMINA todos los mantenimientos programados existentes del plan ` +
+    `y los regenera tomando como punto de partida el último mantenimiento ` +
+    `de cada actividad en años anteriores + la periodicidad.\n\n` +
+    `No afecta mantenimientos ya ejecutados.`
+  )
+  if (!ok) return
+  try {
+    const res = await planesStore.programarPlan(plan.id, {
+      limpiar_antes: true,
+      continuar_periodicidad: true
+    })
+    alert(`Reprogramación completa ✓\n\n` +
+      `Mantenimientos generados: ${res?.total_mantenimientos_programados ?? '?'}`)
+  } catch (error) {
+    // Toast ya manejado
   }
 }
 

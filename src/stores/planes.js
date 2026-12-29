@@ -279,6 +279,7 @@ export const usePlanesStore = defineStore('planes', {
         const body = {
           prioridad: 'media',
           solo_activas: true,
+          continuar_periodicidad: true,  // arranca desde último MNT + periodicidad
           ...config
         }
         const response = await api.post(`/programar-mantenimientos/plan/${planId}`, body)
