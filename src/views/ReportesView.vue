@@ -444,7 +444,8 @@ const programaAnualData = ref([])
 
 const aniosDisponibles = computed(() => {
   const a = new Date().getFullYear()
-  return [a, a - 1, a - 2, a - 3]
+  // Futuros (hasta +4) + actual + últimos 3
+  return [a + 4, a + 3, a + 2, a + 1, a, a - 1, a - 2, a - 3]
 })
 
 const meses = [

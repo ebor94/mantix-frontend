@@ -393,7 +393,7 @@ const sedes = ref([])
 const anioSeleccionado = ref(new Date().getFullYear())
 const aniosDisponibles = computed(() => {
   const actual = new Date().getFullYear()
-  return [actual, actual - 1, actual - 2, actual - 3]
+  return [actual + 4, actual + 3, actual + 2, actual + 1, actual, actual - 1, actual - 2, actual - 3]
 })
 
 const labelTrimestre = (q) => {
